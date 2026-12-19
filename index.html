@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2027 考研 · 进度表</title>
+<style>
+  :root{
+    --bg:#f5f6f8; --card:#fff; --line:#e6e8ec; --ink:#1c1f26; --sub:#7a8190;
+    --blue:#2f5fd0; --blue-soft:#eaf0fd; --green:#1f9d6b; --green-soft:#e6f6ef;
+    --amber:#c98a12; --amber-soft:#fdf3e2; --grey:#b8bec9;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+       line-height:1.5;padding:14px 12px 40px}
+  .wrap{max-width:520px;margin:0 auto}
+  header{background:linear-gradient(160deg,#2b3f6b,#1d2a4a);color:#fff;border-radius:18px;
+         padding:20px 18px 16px;text-align:center;box-shadow:0 6px 18px rgba(29,42,74,.18)}
+  .days{font-size:54px;font-weight:700;letter-spacing:-1px;line-height:1}
+  .days small{font-size:16px;font-weight:400;margin-left:4px;opacity:.8}
+  .sub{font-size:13px;opacity:.75;margin-top:4px}
+  .targets{display:flex;gap:8px;justify-content:center;margin-top:14px;font-size:12px}
+  .targets span{background:rgba(255,255,255,.14);padding:4px 10px;border-radius:20px}
+  .card{background:var(--card);border-radius:16px;padding:14px 14px 12px;margin-top:12px;
+        box-shadow:0 1px 3px rgba(0,0,0,.05)}
+  h2{font-size:13px;margin:0 0 10px;color:var(--sub);font-weight:600;letter-spacing:.5px}
+  .stage-now{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+  .stage-name{font-size:17px;font-weight:700}
+  .stage-note{font-size:12px;color:var(--sub);margin-top:2px}
+  .stage-left{font-size:12px;color:var(--blue);white-space:nowrap}
+  .bar{height:7px;background:#eef0f4;border-radius:99px;margin:10px 0 12px;overflow:hidden}
+  .bar i{display:block;height:100%;background:var(--blue);border-radius:99px;width:0}
+  ul{list-style:none;margin:0;padding:0}
+  .stages li{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--sub);
+             padding:5px 0;border-top:1px dashed var(--line)}
+  .stages li:first-child{border-top:0}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--grey);flex:none}
+  .stages li.on{color:var(--ink);font-weight:600}
+  .stages li.on .dot{background:var(--blue);box-shadow:0 0 0 3px var(--blue-soft)}
+  .stages li.done .dot{background:var(--green)}
+  .stages li .r{margin-left:auto;font-size:11px;color:var(--grey)}
+  .checks{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .checks.four{grid-template-columns:repeat(2,1fr)}
+  .chk{border:1px solid var(--line);background:#fff;border-radius:12px;padding:12px 6px;
+       font-family:inherit;font-size:13px;color:var(--ink);cursor:pointer;transition:.15s}
+  .chk small{display:block;font-size:10.5px;color:var(--sub);margin-top:2px}
+  .chk.on{background:var(--green-soft);border-color:#9fdcc0;color:var(--green);font-weight:600}
+  .chk.on small{color:var(--green);opacity:.75}
+  .chk.hide{display:none}
+  .streak{margin-top:10px;font-size:12px;color:var(--sub)}
+  .streak b{color:var(--green);font-size:15px}
+  .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:2px}
+  .cal div{aspect-ratio:1;border-radius:8px;background:#eef0f4;display:flex;
+           align-items:center;justify-content:center;font-size:10px;color:#a8aebb}
+  .cal div.l1{background:#c9dbfb;color:#3c62a8}
+  .cal div.l2{background:#8fb3f2;color:#fff}
+  .cal div.l3{background:#2f5fd0;color:#fff}
+  .cal div.today{outline:2px solid #1c1f26;outline-offset:1px}
+  .final li{display:flex;font-size:13px;padding:6px 0;border-top:1px dashed var(--line)}
+  .final li:first-child{border-top:0}
+  .final li .d{margin-left:auto;color:var(--amber);font-variant-numeric:tabular-nums}
+  .final li.past{color:var(--grey);text-decoration:line-through}
+  .final li.past .d{color:var(--grey)}
+  .tip{font-size:11.5px;color:var(--sub);margin-top:10px;line-height:1.6}
+  footer{text-align:center;font-size:11px;color:#b0b6c1;margin-top:16px}
+  .reset{background:none;border:0;color:#b0b6c1;font-size:11px;text-decoration:underline;cursor:pointer}
+  .sync-row{display:flex;gap:8px;margin-top:8px}
+  .sync-row input{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;
+                  padding:9px 10px;font-family:inherit;font-size:12px;color:var(--ink)}
+  .sync-row button{border:0;background:var(--blue);color:#fff;border-radius:10px;
+                   padding:9px 14px;font-size:12px;font-family:inherit;cursor:pointer;white-space:nowrap}
+  .sync-row button:disabled{opacity:.45;cursor:default}
+  .sync-status{font-size:12px;color:var(--sub);margin-top:8px}
+  .sync-status.ok{color:var(--green)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="days"><span id="days">--</span><small>天</small></div>
+    <div class="sub">距 2027 年考研初试</div>
+    <div class="targets"><span>冲刺 430</span><span>底线 400</span></div>
+  </header>
+
+  <section class="card">
+    <h2>当前阶段</h2>
+    <div class="stage-now">
+      <div>
+        <div class="stage-name" id="stageName">—</div>
+        <div class="stage-note" id="stageNote"></div>
+      </div>
+      <div class="stage-left" id="stageLeft"></div>
+    </div>
+    <div class="bar"><i id="stageBar"></i></div>
+    <ul class="stages" id="stageList"></ul>
+  </section>
+
+  <section class="card">
+    <h2>今天</h2>
+    <div class="checks" id="checks">
+      <button class="chk hide" data-k="final" id="finalChk">期末<small id="finalChkSub"></small></button>
+      <button class="chk" data-k="word">单词<small>50 个</small></button>
+      <button class="chk" data-k="english">英语<small>真题 / 阅读</small></button>
+      <button class="chk" data-k="xx">西综<small>一章 / 一题</small></button>
+    </div>
+    <div class="streak" id="streak"></div>
+  </section>
+
+  <section class="card">
+    <h2>今天起 14 天</h2>
+    <div class="cal" id="cal"></div>
+    <div class="tip">颜色越深，当天打勾的越多。一个格子亮着，就算过。</div>
+  </section>
+
+  <section class="card">
+    <h2>期末</h2>
+    <ul class="final" id="final"></ul>
+  </section>
+
+  <section class="card">
+    <h2>云同步</h2>
+    <div class="sync-row">
+      <input id="tokenInput" type="password" placeholder="粘贴 GitHub token">
+      <button id="connectBtn">连接</button>
+    </div>
+    <div class="sync-status" id="syncStatus">未连接</div>
+    <div class="tip">token 只存在这台设备的浏览器里，不发给任何人。连上之后，打卡会自动同步到你的 GitHub。</div>
+  </section>
+
+  <footer>
+    <button class="reset" id="exportBtn">导出记录</button>
+    <button class="reset" id="importBtn">导入记录</button>
+    <input type="file" id="fileInput" accept=".json" style="display:none">
+    <button class="reset" id="reset">清空记录</button>
+  </footer>
+
+</div>
+
+<script>
+(function(){
+  var EXAM = "2027-12-19";
+
+  var STAGES = [
+    {n:"期末冲刺", s:"2026-12-19", e:"2027-01-14", note:"6 门考试，只做期末，别的都别开"},
+    {n:"生理 · 病理", s:"2027-01-18", e:"2027-02-28", note:"自学，每天一章，看不懂的先过"},
+    {n:"一轮 · ttsx 每日计划", s:"2027-03-01", e:"2027-06-30", note:"按他的每日计划走：听课 + 做题"},
+    {n:"二轮 · 滚动表", s:"2027-07-01", e:"2027-08-31", note:"49 天滚动，按系统回看"},
+    {n:"三轮 · 真题", s:"2027-09-01", e:"2027-10-31", note:"真题 + 错题"},
+    {n:"冲刺", s:"2027-11-01", e:"2027-12-18", note:"政治 + 模考 + 作文"}
+  ];
+
+  var FINALS = [
+    {n:"医学心理学", d:"2026-12-25"},
+    {n:"内科学", d:"2027-01-06"},
+    {n:"外科学", d:"2027-01-07"},
+    {n:"传染病学", d:"2027-01-12"},
+    {n:"妇产科学", d:"2027-01-13"},
+    {n:"儿科学", d:"2027-01-14"}
+  ];
+
+  function pad(n){return n<10?"0"+n:""+n}
+  function ds(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
+  function who(s){var p=s.split("-");return new Date(+p[0],+p[1]-1,+p[2])}
+  function diff(a,b){return Math.round((who(a)-who(b))/86400000)}
+
+  var today = ds(new Date());
+  var daysEl=document.getElementById("days");
+  var left = diff(EXAM, today);
+  daysEl.textContent = left>=0?left:"0";
+
+  // 阶段
+  var cur=-1;
+  STAGES.forEach(function(st,i){ if(today>=st.s && today<=st.e) cur=i; });
+  var stageName=document.getElementById("stageName"),
+      stageNote=document.getElementById("stageNote"),
+      stageLeft=document.getElementById("stageLeft"),
+      stageBar=document.getElementById("stageBar");
+
+  if(cur>=0){
+    var st=STAGES[cur];
+    stageName.textContent=st.n; stageNote.textContent=st.note;
+    var total=diff(st.e,st.s)+1, done=diff(today,st.s)+1;
+    stageLeft.textContent="剩 "+diff(st.e,today)+" 天";
+    stageBar.style.width=Math.min(100,Math.round(done/total*100))+"%";
+  } else {
+    var next=STAGES.filter(function(x){return x.s>today})[0];
+    var prev=STAGES.filter(function(x){return x.e<today}).pop();
+    if(next){ stageName.textContent="空档期"; stageNote.textContent="下一段："+next.n+"（"+next.s+" 开始）"; stageLeft.textContent="距开始 "+diff(next.s,today)+" 天"; }
+    else if(prev){ stageName.textContent="已完成"; stageNote.textContent="上一段："+prev.n; }
+  }
+
+  var list=document.getElementById("stageList");
+  STAGES.forEach(function(st,i){
+    var li=document.createElement("li");
+    li.className = (i<cur?"done ":"") + (i==cur?"on":"");
+    li.innerHTML='<span class="dot"></span><span>'+st.n+'</span><span class="r">'+st.s.slice(5)+' → '+st.e.slice(5)+'</span>';
+    list.appendChild(li);
+  });
+
+  // 期末
+  var fl=document.getElementById("final");
+  FINALS.forEach(function(f){
+    var li=document.createElement("li");
+    var d=diff(f.d,today);
+    if(d<0) li.className="past";
+    li.innerHTML='<span>'+f.n+'</span><span class="d">'+(d<0?"已考":(d===0?"今天":d+" 天"))+'</span>';
+    fl.appendChild(li);
+  });
+
+  // 期末打卡项：只在期末期间出现，显示最近的考试
+  var LAST_FINAL = "2027-01-14";
+  var finalChk=document.getElementById("finalChk");
+  var finalChkSub=document.getElementById("finalChkSub");
+  var checks=document.getElementById("checks");
+  if(today <= LAST_FINAL){
+    var nxt = FINALS.filter(function(f){return f.d>=today})[0];
+    if(nxt){
+      finalChk.classList.remove("hide");
+      checks.classList.add("four");
+      var dd = diff(nxt.d, today);
+      finalChkSub.textContent = nxt.n + (dd===0 ? " · 今天" : " · "+dd+" 天");
+    }
+  }
+
+  // 打卡
+  var KEY="kaoyan2027";
+  var store={};
+  try{ store=JSON.parse(localStorage.getItem(KEY)||"{}")||{}; }catch(e){ store={}; }
+  if(!store[today]) store[today]={};
+
+  function save(){ try{ localStorage.setItem(KEY,JSON.stringify(store)); }catch(e){} }
+  function countDay(k){ var s=store[k]||{}; return (s.final?1:0)+(s.word?1:0)+(s.english?1:0)+(s.xx?1:0); }
+
+  var btns=document.querySelectorAll(".chk");
+  btns.forEach(function(b){
+    var k=b.getAttribute("data-k");
+    if(store[today][k]) b.classList.add("on");
+    b.addEventListener("click",function(){
+      store[today][k]=!store[today][k];
+      b.classList.toggle("on",!!store[today][k]);
+      save(); renderCal(); renderStreak(); queuePush();
+    });
+  });
+
+  function renderCal(){
+    var cal=document.getElementById("cal");
+    cal.innerHTML="";
+    var todayD = new Date();
+    todayD.setHours(0,0,0,0);
+    for(var i=0;i<14;i++){
+      var d=new Date(todayD); d.setDate(d.getDate()+i);
+      var k=ds(d);
+      var c=countDay(k);
+      var div=document.createElement("div");
+      div.textContent=d.getDate();
+      if(c>0) div.className="l"+Math.min(3,c);
+      if(i===0) div.className+=" today";
+      cal.appendChild(div);
+    }
+  }
+
+  function renderStreak(){
+    var n=0;
+    var d=new Date(); d.setHours(0,0,0,0);
+    for(var i=0;i<400;i++){
+      var k=ds(d);
+      if(countDay(k)>0){ n++; d.setDate(d.getDate()-1); } else { break; }
+    }
+    document.getElementById("streak").innerHTML = n>0
+      ? '连续打卡 <b>'+n+'</b> 天。今天也不算白过。'
+      : '今天还没打勾。就一个格子，点了就算。';
+  }
+
+  renderCal(); renderStreak();
+
+  // 跨天自动刷新：页面开着时，过了零点自动换成新的一天
+  setInterval(function(){
+    if(ds(new Date()) !== today){ location.reload(); }
+  }, 60000);
+  document.addEventListener("visibilitychange", function(){
+    if(!document.hidden && ds(new Date()) !== today){ location.reload(); }
+  });
+
+  // 导出 / 导入（跨设备手动同步）
+  document.getElementById("exportBtn").addEventListener("click",function(){
+    var blob=new Blob([JSON.stringify(store)],{type:"application/json"});
+    var a=document.createElement("a");
+    a.href=URL.createObjectURL(blob);
+    a.download="考研打卡_"+today+".json";
+    a.click();
+  });
+  document.getElementById("importBtn").addEventListener("click",function(){
+    document.getElementById("fileInput").click();
+  });
+  document.getElementById("fileInput").addEventListener("change",function(e){
+    var f=e.target.files[0]; if(!f) return;
+    var r=new FileReader();
+    r.onload=function(){
+      try{
+        var data=JSON.parse(r.result);
+        Object.keys(data).forEach(function(k){
+          if(!store[k]) store[k]={};
+          Object.keys(data[k]).forEach(function(j){
+            if(data[k][j]) store[k][j]=true;
+          });
+        });
+        save(); location.reload();
+      }catch(err){ alert("文件读不了，确认是导出的那个 json 吗"); }
+    };
+    r.readAsText(f);
+  });
+
+  // ── 云同步（GitHub Gist）──
+  var token = localStorage.getItem("kk_token")||"";
+  var gistId = localStorage.getItem("kk_gist")||"";
+  var syncEl = document.getElementById("syncStatus");
+  var tokenInput = document.getElementById("tokenInput");
+  var connectBtn = document.getElementById("connectBtn");
+
+  function setSync(t, ok){
+    syncEl.textContent = t;
+    syncEl.className = "sync-status" + (ok ? " ok" : "");
+  }
+
+  function refreshUI(){
+    document.querySelectorAll(".chk").forEach(function(b){
+      var k = b.getAttribute("data-k");
+      b.classList.toggle("on", !!store[today][k]);
+    });
+    renderCal(); renderStreak();
+  }
+
+  function ghApi(path, opts){
+    opts = opts || {};
+    opts.headers = Object.assign({
+      "Authorization": "Bearer " + token,
+      "Accept": "application/vnd.github+json",
+      "Content-Type": "application/json"
+    }, opts.headers || {});
+    return fetch("https://api.github.com" + path, opts).then(function(r){
+      if(!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    });
+  }
+
+  function pullNow(){
+    if(!token || !gistId) return Promise.resolve(false);
+    return ghApi("/gists/" + gistId).then(function(j){
+      var f = j.files && j.files["kaoyan2027.json"];
+      if(f && f.content){
+        var data = JSON.parse(f.content);
+        var changed = false;
+        Object.keys(data).forEach(function(k){
+          if(!store[k]) store[k] = {};
+          Object.keys(data[k]).forEach(function(jj){
+            if(data[k][jj] && !store[k][jj]){ store[k][jj] = true; changed = true; }
+          });
+        });
+        if(changed) save();
+        return changed;
+      }
+      return false;
+    }).catch(function(e){ setSync("读取失败：" + e.message); return false; });
+  }
+
+  function pushNow(){
+    if(!token || !gistId) return;
+    ghApi("/gists/" + gistId, {
+      method: "PATCH",
+      body: JSON.stringify({files: {"kaoyan2027.json": {content: JSON.stringify(store)}}})
+    }).then(function(){
+      setSync("已连接 · 已同步", true);
+    }).catch(function(e){ setSync("同步失败：" + e.message); });
+  }
+
+  var pushTimer = null;
+  function queuePush(){
+    if(!token || !gistId) return;
+    clearTimeout(pushTimer);
+    pushTimer = setTimeout(pushNow, 1500);
+  }
+
+  connectBtn.addEventListener("click", function(){
+    var t = tokenInput.value.trim();
+    if(!t){ setSync("先把 token 粘进来"); return; }
+    token = t; localStorage.setItem("kk_token", t);
+    setSync("正在连接…");
+    ghApi("/gists?per_page=100").then(function(list){
+      var found = list.filter(function(g){ return g.description === "kaoyan2027 打卡数据"; })[0];
+      if(found){ gistId = found.id; return Promise.resolve(); }
+      return ghApi("/gists", {method:"POST", body: JSON.stringify({
+        description: "kaoyan2027 打卡数据",
+        public: false,
+        files: {"kaoyan2027.json": {content: JSON.stringify(store)}}
+      })}).then(function(c){ gistId = c.id; });
+    }).then(function(){
+      localStorage.setItem("kk_gist", gistId);
+      return pullNow();
+    }).then(function(changed){
+      if(changed) refreshUI();
+      setSync("已连接 · 自动同步中", true);
+    }).catch(function(e){ setSync("连接失败：" + e.message); });
+  });
+
+  if(token && gistId){
+    setSync("已连接 · 自动同步中", true);
+    pullNow().then(function(changed){ if(changed) refreshUI(); });
+  }
+
+  document.getElementById("reset").addEventListener("click",function(){
+    if(confirm("清空全部打卡记录？")){
+      store={}; save(); location.reload();
+    }
+  });
+})();
+</script>
+</body>
+</html>
