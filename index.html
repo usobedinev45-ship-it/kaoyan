@@ -239,6 +239,7 @@
     if(store[today][k]) b.classList.add("on");
     b.addEventListener("click",function(){
       store[today][k]=!store[today][k];
+      store._ts=Date.now();
       b.classList.toggle("on",!!store[today][k]);
       save(); renderCal(); renderStreak(); queuePush();
     });
@@ -351,15 +352,13 @@
       var f = j.files && j.files["kaoyan2027.json"];
       if(f && f.content){
         var data = JSON.parse(f.content);
-        var changed = false;
-        Object.keys(data).forEach(function(k){
-          if(!store[k]) store[k] = {};
-          Object.keys(data[k]).forEach(function(jj){
-            if(data[k][jj] && !store[k][jj]){ store[k][jj] = true; changed = true; }
-          });
-        });
-        if(changed) save();
-        return changed;
+        var remoteTs = data._ts || 0;
+        var localTs = store._ts || 0;
+        if(remoteTs > localTs){
+          store = data;
+          save();
+          return true;
+        }
       }
       return false;
     }).catch(function(e){ setSync("读取失败：" + e.message); return false; });
