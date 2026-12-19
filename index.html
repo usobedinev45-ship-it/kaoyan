@@ -408,6 +408,18 @@
     pullNow().then(function(changed){ if(changed) refreshUI(); });
   }
 
+  // 每 8 秒拉一次；切回标签页时也拉一次 —— 另一端的修改会自动出现
+  setInterval(function(){
+    if(!document.hidden){
+      pullNow().then(function(changed){ if(changed) refreshUI(); });
+    }
+  }, 3000);
+  document.addEventListener("visibilitychange", function(){
+    if(!document.hidden){
+      pullNow().then(function(changed){ if(changed) refreshUI(); });
+    }
+  });
+
   document.getElementById("reset").addEventListener("click",function(){
     if(confirm("清空全部打卡记录？")){
       store={}; save(); location.reload();
